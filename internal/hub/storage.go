@@ -76,8 +76,117 @@ func (s *LocalMediaStorage) Get(ctx context.Context, id string) (MediaItem, erro
 	return MediaItem{ID: id, Path: "/assets/" + id}, nil
 }
 
+// GetTags returns a map of keys to their unique values for structured autocomplete.
+func (s *LocalMediaStorage) GetTags(ctx context.Context) map[string][]string {
+	items, err := s.List(ctx)
+	if err != nil {
+		return nil
+	}
+
+	tagMap := make(map[string]map[string]bool)
+	for _, item := range items {
+		for k, v := range item.Metadata {
+			if v != "" && v != "N/A" {
+				kLower := strings.ToLower(k)
+				if kLower == "model" {
+					kLower = "camera"
+				}
+				if tagMap[kLower] == nil {
+					tagMap[kLower] = make(map[string]bool)
+				}
+				tagMap[kLower][v] = true
+			}
+		}
+	}
+
+	result := make(map[string][]string)
+	for k, vMap := range tagMap {
+		for v := range vMap {
+			result[k] = append(result[k], v)
+		}
+	}
+	return result
+}
+
 func (s *LocalMediaStorage) Search(ctx context.Context, query string) ([]MediaItem, error) {
-	return s.List(ctx)
+	all, err := s.List(ctx)
+	if err != nil || query == "" {
+		return all, err
+	}
+
+	var filtered []MediaItem
+
+	// Parse the query into filters (e.g., "camera:sony;iso:80;night")
+	parts := strings.Split(query, ";")
+	
+	type filterSpec struct {
+		Key   string
+		Value string
+	}
+	var filters []filterSpec
+
+	for _, part := range parts {
+		part = strings.TrimSpace(part)
+		if part == "" {
+			continue
+		}
+		partLower := strings.ToLower(part)
+		
+		kv := strings.SplitN(partLower, ":", 2)
+		if len(kv) == 2 {
+			key := strings.TrimSpace(kv[0])
+			if key == "model" {
+				key = "camera"
+			}
+			filters = append(filters, filterSpec{Key: key, Value: strings.TrimSpace(kv[1])})
+		} else {
+			filters = append(filters, filterSpec{Key: "", Value: partLower})
+		}
+	}
+
+	for _, item := range all {
+		matchAll := true
+
+		for _, filter := range filters {
+			matchedFilter := false
+			if filter.Key == "" {
+				// Global match for this filter
+				if strings.Contains(strings.ToLower(item.ID), filter.Value) {
+					matchedFilter = true
+				} else {
+					for _, v := range item.Metadata {
+						if strings.Contains(strings.ToLower(v), filter.Value) {
+							matchedFilter = true
+							break
+						}
+					}
+				}
+			} else {
+				// Faceted match
+				for k, v := range item.Metadata {
+					kLower := strings.ToLower(k)
+					if kLower == "model" {
+						kLower = "camera"
+					}
+					if kLower == filter.Key && strings.Contains(strings.ToLower(v), filter.Value) {
+						matchedFilter = true
+						break
+					}
+				}
+			}
+
+			// Since it's an AND condition for multiple filters, if one fails, the item fails
+			if !matchedFilter {
+				matchAll = false
+				break
+			}
+		}
+
+		if matchAll {
+			filtered = append(filtered, item)
+		}
+	}
+	return filtered, nil
 }
 
 // EXIFExtractor handles pulling technical camera data from image files.

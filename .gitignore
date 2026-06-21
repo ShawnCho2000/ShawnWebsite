@@ -1,1 +1,3 @@
 instructions/
+pkg/
+parse_exif.swift

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"html/template"
 	"log"
@@ -21,7 +22,7 @@ func main() {
 
 	flag.Parse()
 
-	// 2. Handle Injection Mode (Centralized Registry)
+	// 2. Handle Injection Mode
 	if *injectMode {
 		if *filePath == "" {
 			log.Fatal("Usage error: You must provide a file path using --file")
@@ -63,21 +64,48 @@ func main() {
 
 	storage := hub.NewLocalMediaStorage("assets")
 
+	// Home Route
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		items, err := storage.List(r.Context())
-		if err != nil {
-			log.Printf("Storage error: %v", err)
-			http.Error(w, "Failed to scan assets", http.StatusInternalServerError)
-			return
-		}
+		items, _ := storage.List(r.Context())
+		tagsMap := storage.GetTags(r.Context())
+		
+		importJson := true // To ensure encoding/json is imported at top
+		_ = importJson
+		
+		tagsBytes, _ := json.Marshal(tagsMap)
 
 		tmpl, err := template.ParseFiles(
 			filepath.Join("web", "templates", "base.html"),
 			filepath.Join("web", "templates", "dashboard.html"),
+			filepath.Join("web", "templates", "partials", "grid.html"),
 		)
 		if err != nil {
-			log.Printf("Template error: %v", err)
-			http.Error(w, "Template error", http.StatusInternalServerError)
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		data := struct {
+			Items    []hub.MediaItem
+			TagsJSON template.JS
+		}{
+			Items:    items,
+			TagsJSON: template.JS(tagsBytes),
+		}
+
+		tmpl.ExecuteTemplate(w, "dashboard.html", data)
+	})
+
+	// Search Route (HTMX-aware)
+	mux.HandleFunc("/search", func(w http.ResponseWriter, r *http.Request) {
+		query := r.URL.Query().Get("q")
+		items, _ := storage.Search(r.Context(), query)
+
+		// We parse the partial grid template
+		tmpl, err := template.ParseFiles(
+			filepath.Join("web", "templates", "partials", "grid.html"),
+		)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 
@@ -87,9 +115,8 @@ func main() {
 			Items: items,
 		}
 
-		if err := tmpl.ExecuteTemplate(w, "dashboard.html", data); err != nil {
-			log.Printf("Execution error: %v", err)
-		}
+		// Important: We only execute the partial template, not the whole base.html
+		tmpl.ExecuteTemplate(w, "grid.html", data)
 	})
 
 	const port = ":8080"

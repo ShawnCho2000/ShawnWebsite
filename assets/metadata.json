@@ -1,14 +1,42 @@
 {
-  "CF86D2EF-31F5-43B6-9EAB-A39FC5ED7948.JPG": {
-    "Exposure": "1/320",
-    "F_Stop": "6.3",
-    "ISO": "80",
-    "Model": "ILCE-7M3"
+  "2A6FD834-072A-4769-845F-E28A38B86D5A.JPG" : {
+    "Description" : "A serene sunset view over Jackson Lake, capturing the jagged, snow-dusted peaks of the Grand Teton mountain range. The warm, golden hour light strikes the mountain faces, casting perfect, mirror-like reflections on the calm, glassy water below.",
+    "Exposure" : "1/400",
+    "F_Stop" : "4.0",
+    "ISO" : "800",
+    "Keywords" : "landscape, mountains, lake, nature, grand tetons, sunset, reflection",
+    "Lat" : "43.7904",
+    "Lng" : "-110.6818",
+    "Model" : "X-T3"
   },
-  "DADBF2F2-0E95-4295-A454-899A010F40EB.jpeg": {
-    "Exposure": "1/320",
-    "F_Stop": "6.3",
-    "ISO": "80",
-    "Model": "ILCE-7M3"
+  "11663F25-C108-4421-AE37-60BB4EF1CEED_1_105_c.jpeg" : {
+    "Description" : "A close-up shot of a race-prepped Ducati Panigale V4 R parked in the paddock at The Ridge Motorsports Park. The vibrant red fairings and mechanical details are captured in sharp focus as the bike sits on a rear stand next to a track cooling blower.",
+    "Exposure" : "1/320",
+    "F_Stop" : "6.3",
+    "ISO" : "80",
+    "Keywords" : "motorcycle, ducati, red, track, motorsports, the ridge, racing, superbike",
+    "Lat" : "47.2343",
+    "Lng" : "-123.1610",
+    "Model" : "ILCE-7M3"
+  },
+  "CF86D2EF-31F5-43B6-9EAB-A39FC5ED7948.JPG" : {
+    "Description" : "A silver Porsche 911 traversing a desert highway near Zion. The vivid, iron-rich red dirt and rolling scrubland contrast dramatically against the massive, snow-capped mountain peaks looming in the distance under a bright sky.",
+    "Exposure" : "1/320",
+    "F_Stop" : "6.3",
+    "ISO" : "80",
+    "Keywords" : "car, porsche, landscape, mountains, zion, desert, highway, southwest",
+    "Lat" : "37.2001",
+    "Lng" : "-112.9870",
+    "Model" : "ILCE-7M3"
+  },
+  "DADBF2F2-0E95-4295-A454-899A010F40EB.jpeg" : {
+    "Description" : "A breathtaking vista over the Grand Canyon, showcasing the immense scale and geological complexity of the natural wonder. Deep, shadowy ravines contrast with the sunlit sandstone plateaus as silhouetted figures look out over the ancient chasm.",
+    "Exposure" : "1/320",
+    "F_Stop" : "6.3",
+    "ISO" : "80",
+    "Keywords" : "landscape, grand canyon, valley, canyon, desert, nature, vista, overlook",
+    "Lat" : "36.1070",
+    "Lng" : "-112.1130",
+    "Model" : "ILCE-7M3"
   }
 }
